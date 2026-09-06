@@ -9,6 +9,7 @@ import { AKTIVE_SPRACHEN, SPRACH_NAMEN, STANDARD_SPRACHE, pfad, uebersetzer } fr
 const t = uebersetzer(STANDARD_SPRACHE);
 const ziel = pfad(STANDARD_SPRACHE);
 const sprachZiele = Object.fromEntries(AKTIVE_SPRACHEN.map((s) => [s, pfad(s)]));
+const seite = Astro.site ?? new URL("https://washinnovation.de");
 ---
 
 <html lang={STANDARD_SPRACHE}>
@@ -17,10 +18,11 @@ const sprachZiele = Object.fromEntries(AKTIVE_SPRACHEN.map((s) => [s, pfad(s)]))
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{t("meta.marke")} — {t("meta.claim")}</title>
     <meta name="description" content={t("meta.beschreibung")} />
-    <link rel="canonical" href={ziel} />
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href={new URL(ziel, seite).toString()} />
     <meta http-equiv="refresh" content={`0; url=${ziel}`} />
-    {AKTIVE_SPRACHEN.map((s) => <link rel="alternate" hreflang={s} href={pfad(s)} />)}
-    <link rel="alternate" hreflang="x-default" href={ziel} />
+    {AKTIVE_SPRACHEN.map((s) => <link rel="alternate" hreflang={s} href={new URL(pfad(s), seite).toString()} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(ziel, seite).toString()} />
     <style>
       body {
         font-family: system-ui, sans-serif;

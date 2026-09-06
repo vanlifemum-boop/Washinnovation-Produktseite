@@ -2,7 +2,7 @@
 import { getCollection, render } from "astro:content";
 import Basis from "../../../layouts/Basis.astro";
 import Bildflaeche from "../../../components/Bildflaeche.astro";
-import { AKTIVE_SPRACHEN, uebersetzer, pfad, type Sprache } from "../../../i18n/ui";
+import { AKTIVE_SPRACHEN, uebersetzer, pfad, datei, type Sprache } from "../../../i18n/ui";
 
 export async function getStaticPaths() {
   const alle = await getCollection("produkte");
@@ -31,13 +31,65 @@ const preisFormat =
         style: "currency",
         currency: "EUR",
       }).format(d.preis);
+
+const seite = Astro.site ?? new URL("https://washinnovation.de");
+const produktUrl = new URL(pfad(sprache, `produkte/${d.slug}`), seite).toString();
+const produktSchema = {
+  "@type": "Product",
+  "@id": `${produktUrl}#produkt`,
+  name: d.name,
+  description: d.kurz,
+  image: new URL(datei(d.bild), seite).toString(),
+  sku: d.code,
+  category: t(`produkte.kategorie.${d.kategorie}`),
+  brand: { "@type": "Brand", name: "WaSH Innovation" },
+  manufacturer: { "@type": "Organization", name: "WaSH Innovation" },
+  additionalProperty: d.technisch.map((wert) => ({
+    "@type": "PropertyValue",
+    name: wert.bezeichnung,
+    value: wert.wert,
+  })),
+  ...(d.preis === null ? {} : {
+    offers: {
+      "@type": "Offer",
+      url: produktUrl,
+      price: d.preis,
+      priceCurrency: "EUR",
+    },
+  }),
+};
+const brotkrumenSchema = {
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: t("meta.marke"),
+      item: new URL(pfad(sprache), seite).toString(),
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: t("produkte.titel"),
+      item: new URL(pfad(sprache, "produkte"), seite).toString(),
+    },
+    { "@type": "ListItem", position: 3, name: d.name, item: produktUrl },
+  ],
+};
+const produktTitelMitKategorie = `${d.name} – ${t(`meta.produkt.${d.kategorie}`)} | ${t("meta.marke")}`;
+const produktSeoTitel = produktTitelMitKategorie.length <= 65
+  ? produktTitelMitKategorie
+  : `${d.name} | ${t("meta.marke")}`;
 ---
 
 <Basis
   sprache={sprache}
   titel={d.name}
+  seoTitel={produktSeoTitel}
   beschreibung={d.kurz}
   seitenpfad={`produkte/${d.slug}`}
+  vorschaubild={d.bild}
+  strukturierteDaten={[produktSchema, brotkrumenSchema]}
 >
   <section class="sek sek--weiss">
     <div class="behaelter">

@@ -1,0 +1,25 @@
+# WashInnovation
+
+> Tragbare, wassersparende Dusch- und Waschsysteme ohne Strom und ohne festen Wasseranschluss. Das Angebot richtet sich an Camping, Vanlife, Reisen und Einsätze ohne fließendes Wasser. Betreiberin der Website und Ansprechpartner für Produktanfragen ist WOW CAMP; Hersteller der beschriebenen Produkte ist WaSH Innovation.
+
+## Zentrale Seiten
+
+- [Startseite](https://washinnovation.de/de/): Überblick über Einsatzbereiche, Produkte und Kontaktwege
+- [Produkte](https://washinnovation.de/de/produkte/): Sieben mobile Dusch- und Waschsets mit technischen Angaben
+- [Wasser in Zahlen](https://washinnovation.de/de/wasser/): Belegte Wasserzahlen mit Quelle und Stand
+- [Journal](https://washinnovation.de/de/journal/): Ratgeber und Hintergrundtexte
+- [Kontakt](https://washinnovation.de/de/kontakt/): Produkt-, Händler- und Presseanfragen
+- [Transparenz](https://washinnovation.de/de/transparenz/): Nachweise zum angekündigten 1+1-Modell
+
+## Verlässliche Kurzangaben
+
+- Die gezeigten Sets benötigen weder Strom noch einen festen Wasseranschluss.
+- Preise und Lieferzeiten werden vor einer Bestellung bestätigt.
+- Produktdaten stammen laut Website aus dem WaSH-Innovation-Produktkatalog 2025.
+- Das angekündigte 1+1-Modell startet erst nach einer bestätigten Partnervereinbarung; der Lieferzähler zählt nur belegte Auslieferungen.
+
+## Sprachen
+
+- Deutsch: https://washinnovation.de/de/
+- Polski: https://washinnovation.de/pl/
+- English: https://washinnovation.de/en/

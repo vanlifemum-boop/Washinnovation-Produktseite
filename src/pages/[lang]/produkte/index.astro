@@ -3,7 +3,7 @@ import { getCollection } from "astro:content";
 import Basis from "../../../layouts/Basis.astro";
 import Bezugsquellen from "../../../components/Bezugsquellen.astro";
 import ProduktKarte from "../../../components/ProduktKarte.astro";
-import { AKTIVE_SPRACHEN, uebersetzer, pfad, type Sprache } from "../../../i18n/ui";
+import { AKTIVE_SPRACHEN, uebersetzer, pfad, datei, type Sprache } from "../../../i18n/ui";
 import { modellAktiv } from "../../../data/daten";
 
 export function getStaticPaths() {
@@ -17,13 +17,33 @@ const alle = await getCollection("produkte");
 const produkte = alle
   .filter((p) => p.id.startsWith(`${sprache}/`))
   .sort((a, b) => a.data.reihenfolge - b.data.reihenfolge);
+const seite = Astro.site ?? new URL("https://washinnovation.de");
+const strukturierteDaten = {
+  "@type": "ItemList",
+  name: t("produkte.titel"),
+  itemListElement: produkte.map((p, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    url: new URL(pfad(sprache, `produkte/${p.data.slug}`), seite).toString(),
+    item: {
+      "@type": "Product",
+      name: p.data.name,
+      description: p.data.kurz,
+      image: new URL(datei(p.data.bild), seite).toString(),
+      sku: p.data.code,
+      brand: { "@type": "Brand", name: "WaSH Innovation" },
+    },
+  })),
+};
 ---
 
 <Basis
   sprache={sprache}
   titel={t("produkte.titel")}
+  seoTitel={t("meta.produkte.titel")}
   beschreibung={t("produkte.untertitel")}
   seitenpfad="produkte"
+  strukturierteDaten={strukturierteDaten}
 >
   <section class="sek sek--weiss">
     <div class="behaelter">

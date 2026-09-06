@@ -1,14 +1,14 @@
-# Die Seite ist erreichbar, soll aber noch nicht in Suchmaschinen auftauchen:
-# Firmendaten und Preise sind noch nicht vollständig.
-#
-# Zum Freigeben: diese Datei durch die Fassung unten ersetzen und in
-# src/seite.config.ts SUCHMASCHINEN_SPERREN auf false setzen. Der Schalter
-# prüft dabei selbst, ob die Pflichtangaben in src/inhalte/firma.ts vollständig
-# sind, und bricht den Build sonst ab.
+# Öffentliche Website: Suchmaschinen und Antwortsysteme dürfen alle
+# veröffentlichten Inhalte abrufen. Personenbezogene Rechtstexte steuern ihre
+# Indexierung per robots-Meta-Tag, damit Crawler das noindex auch sehen können.
 
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /bilder/visitenkarte.jpg
 
-# --- Fassung für den Livegang ---
-# User-agent: *
-# Allow: /
+# Für Auffindbarkeit und Quellenangaben in ChatGPT Search ausdrücklich offen.
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /bilder/visitenkarte.jpg
+
+Sitemap: https://washinnovation.de/sitemap-index.xml

@@ -31,9 +31,9 @@ export const RUFNUMMER_LESBAR = "+49 152 08643106";
  * Name der Person hinter der Nummer — steht neben dem Knopf, damit klar ist,
  * wer antwortet.
  *
- * Für die Kundschaft der Handelsname („Justine“), im Impressum und in den
- * Rechtstexten der Registername („Justyna“). Beides steht in firma.ts; hier
- * wird nur ausgewählt, damit nirgends eine dritte Schreibweise entsteht.
+ * Wenn kein abweichender Handelsname eingetragen ist, wird die amtliche
+ * Schreibweise verwendet. Beides steht in firma.ts; hier wird nur ausgewählt,
+ * damit nirgends eine dritte Schreibweise entsteht.
  */
 export const ANSPRECHPERSON = FIRMA.handelsname || FIRMA.vertreten;
 

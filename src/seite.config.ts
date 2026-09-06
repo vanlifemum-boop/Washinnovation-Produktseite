@@ -22,7 +22,7 @@ import { fehlendePflichtangaben } from "./inhalte/firma";
  * Danach zusätzlich public/robots.txt auf die Freigabe-Fassung umstellen —
  * die steht dort auskommentiert bereit.
  */
-export const SUCHMASCHINEN_SPERREN = true;
+export const SUCHMASCHINEN_SPERREN = false;
 
 /*
  * Wächter. Läuft beim Bauen, nicht im Browser.

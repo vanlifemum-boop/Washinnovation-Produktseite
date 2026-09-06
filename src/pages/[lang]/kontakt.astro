@@ -3,7 +3,7 @@ import Basis from "../../layouts/Basis.astro";
 import WhatsappKnopf from "../../components/WhatsappKnopf.astro";
 import { AKTIVE_SPRACHEN, uebersetzer, pfad, datei, type Sprache } from "../../i18n/ui";
 import {
-  ANSPRECHPERSON, RUFNUMMER_LESBAR, TELEFON_LINK, whatsappLink,
+  RUFNUMMER_LESBAR, TELEFON_LINK, whatsappLink,
 } from "../../inhalte/kontakt";
 import { FIRMA } from "../../inhalte/firma";
 
@@ -25,12 +25,13 @@ const email = FIRMA.email;
   titel={t("kontakt.titel")}
   beschreibung={t("kontakt.untertitel")}
   seitenpfad="kontakt"
+  bilderIndexieren={false}
 >
   <section class="sek sek--weiss">
     <div class="behaelter">
       <div class="kontakt-raster">
-        {/* Die Karte steht zuerst im Markup und damit auf dem Handy oben: Ein
-            Gesicht vor den Rufnummern, nicht umgekehrt. */}
+        {/* Der Name steht nur als Teil der Bildpixel auf der Karte. Er wird
+            nicht in Alt-Text, Seitentext oder strukturierten Daten wiederholt. */}
         <figure class="visitenkarte" data-reveal>
           <img
             src={datei("bilder/visitenkarte.jpg")}
@@ -54,10 +55,6 @@ const email = FIRMA.email;
           </div>
 
           <dl class="datenliste" data-reveal>
-            <div>
-              <dt>{t("kontakt.ansprechperson")}</dt>
-              <dd>{ANSPRECHPERSON}</dd>
-            </div>
             <div>
               <dt>{t("kontakt.telefon")}</dt>
               <dd><a href={TELEFON_LINK}>{RUFNUMMER_LESBAR}</a></dd>

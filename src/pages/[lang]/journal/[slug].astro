@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import Basis from "../../../layouts/Basis.astro";
-import { AKTIVE_SPRACHEN, uebersetzer, datum, pfad, type Sprache } from "../../../i18n/ui";
+import { AKTIVE_SPRACHEN, uebersetzer, datum, pfad, datei, type Sprache } from "../../../i18n/ui";
 
 export async function getStaticPaths() {
   const alle = await getCollection("blog");
@@ -30,6 +30,27 @@ const { eintrag, sprachPfade } = Astro.props;
 const sprache = Astro.params.lang as Sprache;
 const t = uebersetzer(sprache);
 const { Content } = await render(eintrag);
+const seite = Astro.site ?? new URL("https://washinnovation.de");
+const artikelUrl = new URL(pfad(sprache, `journal/${eintrag.data.slug}`), seite).toString();
+const artikelSchema = {
+  "@type": "Article",
+  "@id": `${artikelUrl}#artikel`,
+  headline: eintrag.data.titel,
+  description: eintrag.data.beschreibung,
+  datePublished: eintrag.data.datum,
+  inLanguage: sprache,
+  mainEntityOfPage: { "@id": `${artikelUrl}#webpage` },
+  publisher: { "@id": `${new URL("/", seite).toString()}#organisation` },
+  ...(eintrag.data.bild ? { image: new URL(datei(eintrag.data.bild), seite).toString() } : {}),
+};
+const brotkrumenSchema = {
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: t("meta.marke"), item: new URL(pfad(sprache), seite).toString() },
+    { "@type": "ListItem", position: 2, name: t("nav.blog"), item: new URL(pfad(sprache, "journal"), seite).toString() },
+    { "@type": "ListItem", position: 3, name: eintrag.data.titel, item: artikelUrl },
+  ],
+};
 ---
 
 <Basis
@@ -38,6 +59,9 @@ const { Content } = await render(eintrag);
   beschreibung={eintrag.data.beschreibung}
   seitenpfad={`journal/${eintrag.data.slug}`}
   sprachPfade={sprachPfade}
+  ogTyp="article"
+  vorschaubild={eintrag.data.bild}
+  strukturierteDaten={[artikelSchema, brotkrumenSchema]}
 >
   <section class="sek sek--weiss">
     <div class="behaelter schmal">

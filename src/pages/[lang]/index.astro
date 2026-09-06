@@ -25,9 +25,50 @@ const alle = await getCollection("produkte");
 const produkte = alle
   .filter((p) => p.id.startsWith(`${sprache}/`))
   .sort((a, b) => a.data.reihenfolge - b.data.reihenfolge);
+
+const startFaq = [1, 2, 3].map((n) => ({
+  frage: t(`start.faq.${n}.frage`),
+  antwort: t(`start.faq.${n}.antwort`),
+}));
+const seite = Astro.site ?? new URL("https://washinnovation.de");
+const strukturierteDaten = [
+  {
+    "@type": "ItemList",
+    name: t("produkte.titel"),
+    itemListElement: produkte.map((p, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: new URL(pfad(sprache, `produkte/${p.data.slug}`), seite).toString(),
+      item: {
+        "@type": "Product",
+        name: p.data.name,
+        description: p.data.kurz,
+        image: new URL(datei(p.data.bild), seite).toString(),
+        sku: p.data.code,
+        brand: { "@type": "Brand", name: "WaSH Innovation" },
+      },
+    })),
+  },
+  {
+    "@type": "FAQPage",
+    mainEntity: startFaq.map((eintrag) => ({
+      "@type": "Question",
+      name: eintrag.frage,
+      acceptedAnswer: { "@type": "Answer", text: eintrag.antwort },
+    })),
+  },
+];
 ---
 
-<Basis sprache={sprache} titel={t("meta.marke")} seitenpfad="" hero={true}>
+<Basis
+  sprache={sprache}
+  titel={t("meta.marke")}
+  seoTitel={t("meta.start.titel")}
+  beschreibung={t("meta.beschreibung")}
+  seitenpfad=""
+  hero={true}
+  strukturierteDaten={strukturierteDaten}
+>
   <!-- ============================ Hero ============================ -->
   <section class="hero" id="hero">
     <div class="hero-buehne">
@@ -157,6 +198,24 @@ const produkte = alle
 
   <!-- ============================ Zähler =========================== -->
   <Zaehler sprache={sprache} />
+
+  <!-- Kurze, wörtlich beantwortete Kernfragen helfen Menschen und
+       Such-/Antwortsystemen, das Angebot ohne Werbesprache einzuordnen. -->
+  <section class="sek sek--schaum">
+    <div class="behaelter schmal">
+      <div class="sek-kopf">
+        <h2 class="gross" data-reveal>{t("start.faq.titel")}</h2>
+      </div>
+      <div class="faq" data-reveal>
+        {startFaq.map((eintrag) => (
+          <details>
+            <summary>{eintrag.frage}</summary>
+            <p class="leise">{eintrag.antwort}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
 
   <!-- ============================ Einsatz ========================== -->
   <section class="sek sek--weiss">

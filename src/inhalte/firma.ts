@@ -44,14 +44,8 @@ export interface Firmendaten {
    */
   vertreten: string;
   /**
-   * Schreibweise für die Kundschaft, falls sie vom Registernamen abweicht.
-   * Hier „Justine“ statt „Justyna“: So steht es auf der Visitenkarte, und so
-   * kennen Kundinnen und Kunden sie. Leer lassen, wenn beides gleich ist —
-   * dann greift überall `vertreten`.
-   *
-   * Das darf auseinandergehen, muss aber getrennt gepflegt werden: Beide
-   * Schreibweisen ungeordnet nebeneinander auf einer Seite sähen aus wie ein
-   * Tippfehler, und im Impressum wäre die falsche ein echter Mangel.
+   * Öffentlicher Handelsname, falls er vom Registernamen abweicht. Leer lassen,
+   * wenn überall die amtliche Schreibweise aus `vertreten` gelten soll.
    */
   handelsname: string;
 
@@ -93,9 +87,9 @@ export const FIRMA: Firmendaten = {
   ort: "Brodnica",
   land: "Polen",
   sitzland: "PL",
-  email: "",
+  email: "Infodusche@gmail.com",
   vertreten: "Justyna Martynek",
-  handelsname: "Justine Martynek",
+  handelsname: "",
   nip: "6671793054",
   regon: "542696594",
   registerArt: "CEIDG",

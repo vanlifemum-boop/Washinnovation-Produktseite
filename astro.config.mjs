@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from "astro/config";
+import sitemap from "@astrojs/sitemap";
 
 // Eigene Domain: Die Seite läuft unter washinnovation.de, deshalb BASE = "/".
 //
@@ -14,12 +15,25 @@ import { defineConfig } from "astro/config";
 // beim Eintragen der Domain selbst anlegt.
 const SITE = "https://washinnovation.de";
 const BASE = "/";
+const NICHT_INDEXIEREN = /\/(?:impressum|datenschutz|agb|widerruf|versand-zahlung)\/$/;
 
 export default defineConfig({
   site: SITE,
   base: BASE,
   trailingSlash: "always",
   build: { format: "directory" },
+  integrations: [
+    sitemap({
+      // Die Wurzelseite ist nur eine Sprachweiche. Rechtstexte sind öffentlich
+      // erreichbar, bleiben zum Schutz personenbezogener Daten aber noindex.
+      filter: (page) =>
+        page !== `${SITE}/` &&
+        !page.endsWith("/404/") &&
+        !page.endsWith("/404.html") &&
+        !NICHT_INDEXIEREN.test(page),
+      namespaces: { news: false, image: false, video: false, xhtml: false },
+    }),
+  ],
 
   // Sprachen: de/pl/en sind live. fr/es/it sind vorbereitet — ihre
   // Übersetzungsdateien liegen unter src/i18n/, sie werden hier eingetragen,

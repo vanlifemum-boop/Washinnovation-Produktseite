@@ -5,12 +5,17 @@ import {
   type Sprache,
 } from "../i18n/ui";
 import { SUCHMASCHINEN_SPERREN } from "../seite.config";
-import { RUFNUMMER_LESBAR, TELEFON_LINK, whatsappLink } from "../inhalte/kontakt";
+import { RUFNUMMER, RUFNUMMER_LESBAR, TELEFON_LINK, whatsappLink } from "../inhalte/kontakt";
+import { FIRMA } from "../inhalte/firma";
 import WhatsappSchweber from "../components/WhatsappSchweber.astro";
+
+type StrukturierteDaten = Record<string, unknown>;
 
 interface Props {
   sprache: Sprache;
   titel: string;
+  /** Vollständiger SEO-Titel. Ohne Angabe bleibt die bisherige Titelregel aktiv. */
+  seoTitel?: string;
   beschreibung?: string;
   /** Seitenpfad ohne Sprache und ohne Basis, z. B. "produkte" oder "" für die Startseite. */
   seitenpfad?: string;
@@ -22,9 +27,31 @@ interface Props {
   sprachPfade?: Partial<Record<Sprache, string>>;
   /** Die Startseite bringt ihren eigenen Hero mit und braucht keinen Seitenkopf. */
   hero?: boolean;
+  /** Rechtstexte und technische Weichen können trotz Livegang aus dem Index bleiben. */
+  indexieren?: boolean;
+  /** Einzelne Seiten können ihre Bilder aus der Bildersuche heraushalten. */
+  bilderIndexieren?: boolean;
+  /** Bild aus public/ für Open Graph und Twitter. */
+  vorschaubild?: string;
+  ogTyp?: "website" | "article";
+  /** Seitenspezifische Einträge, die in den gemeinsamen @graph aufgenommen werden. */
+  strukturierteDaten?: StrukturierteDaten | StrukturierteDaten[];
 }
 
-const { sprache, titel, beschreibung, seitenpfad = "", sprachPfade, hero = false } = Astro.props;
+const {
+  sprache,
+  titel,
+  seoTitel,
+  beschreibung,
+  seitenpfad = "",
+  sprachPfade,
+  hero = false,
+  indexieren = true,
+  bilderIndexieren = true,
+  vorschaubild = "bilder/produkte/handy-shower-foto.png",
+  ogTyp = "website",
+  strukturierteDaten = [],
+} = Astro.props;
 
 /** Sprachen, die es für diese Seite tatsächlich gibt, mit ihrem jeweiligen Pfad. */
 const sprachZiele = AKTIVE_SPRACHEN.flatMap((s) => {
@@ -40,11 +67,82 @@ const standardZiel =
 const t = uebersetzer(sprache);
 
 const marke = t("meta.marke");
-const vollerTitel = titel === marke ? `${marke} — ${t("meta.claim")}` : `${titel} — ${marke}`;
+const vollerTitel = seoTitel ?? (titel === marke ? `${marke} — ${t("meta.claim")}` : `${titel} — ${marke}`);
 const beschreibungText = beschreibung ?? t("meta.beschreibung");
 
 const seite = Astro.site ?? new URL("https://example.com");
 const kanonisch = new URL(pfad(sprache, seitenpfad), seite).toString();
+const ogBild = new URL(datei(vorschaubild), seite).toString();
+const robotsInhalt = SUCHMASCHINEN_SPERREN || !indexieren
+  ? "noindex, follow"
+  : [
+      "index",
+      "follow",
+      ...(bilderIndexieren ? ["max-image-preview:large"] : ["noimageindex"]),
+      "max-snippet:-1",
+      "max-video-preview:-1",
+    ].join(", ");
+const ogLocale = { de: "de_DE", pl: "pl_PL", en: "en_GB", fr: "fr_FR", es: "es_ES", it: "it_IT" }[sprache];
+
+const basisUrl = new URL("/", seite).toString();
+const organisationsId = `${basisUrl}#organisation`;
+const webseitenId = `${basisUrl}#website`;
+const markenId = `${basisUrl}#marke`;
+const extraDaten = Array.isArray(strukturierteDaten) ? strukturierteDaten : [strukturierteDaten];
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Brand",
+      "@id": markenId,
+      name: "WaSH Innovation",
+    },
+    {
+      "@type": "Organization",
+      "@id": organisationsId,
+      name: "WOW CAMP",
+      url: basisUrl,
+      brand: { "@id": markenId },
+      telephone: `+${RUFNUMMER}`,
+      ...(FIRMA.email ? { email: FIRMA.email } : {}),
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: FIRMA.strasse,
+        postalCode: FIRMA.plz,
+        addressLocality: FIRMA.ort,
+        addressCountry: FIRMA.sitzland,
+      },
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer service",
+        telephone: `+${RUFNUMMER}`,
+        ...(FIRMA.email ? { email: FIRMA.email } : {}),
+        availableLanguage: ["de", "pl", "en"],
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": webseitenId,
+      url: basisUrl,
+      name: marke,
+      description: t("meta.beschreibung"),
+      inLanguage: ["de", "pl", "en"],
+      publisher: { "@id": organisationsId },
+    },
+    {
+      "@type": "WebPage",
+      "@id": `${kanonisch}#webpage`,
+      url: kanonisch,
+      name: vollerTitel,
+      description: beschreibungText,
+      inLanguage: sprache,
+      isPartOf: { "@id": webseitenId },
+      about: { "@id": markenId },
+      primaryImageOfPage: { "@type": "ImageObject", url: ogBild },
+    },
+    ...extraDaten,
+  ],
+}).replace(/</g, "\\u003c");
 
 // Navigation — bewusst kurz gehalten; der Rest steht im Footer.
 const navPunkte = [
@@ -68,11 +166,9 @@ function istAktiv(ziel: string) {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{vollerTitel}</title>
     <meta name="description" content={beschreibungText} />
+    <meta name="robots" content={robotsInhalt} />
     <link rel="canonical" href={kanonisch} />
-
-    {/* Solange Firmendaten und Preise fehlen, soll die Seite nicht in
-        Suchmaschinen auftauchen — siehe src/seite.config.ts. */}
-    {SUCHMASCHINEN_SPERREN && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="sitemap" href={new URL("sitemap-index.xml", seite).toString()} />
 
     {sprachZiele.map((z) => (
       <link rel="alternate" hreflang={z.sprache} href={new URL(z.url, seite).toString()} />
@@ -81,11 +177,23 @@ function istAktiv(ziel: string) {
       <link rel="alternate" hreflang="x-default" href={new URL(standardZiel.url, seite).toString()} />
     )}
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogTyp} />
+    <meta property="og:site_name" content={marke} />
+    <meta property="og:locale" content={ogLocale} />
+    {sprachZiele.filter((z) => z.sprache !== sprache).map((z) => (
+      <meta property="og:locale:alternate" content={{ de: "de_DE", pl: "pl_PL", en: "en_GB", fr: "fr_FR", es: "es_ES", it: "it_IT" }[z.sprache]} />
+    ))}
     <meta property="og:title" content={vollerTitel} />
     <meta property="og:description" content={beschreibungText} />
     <meta property="og:url" content={kanonisch} />
+    <meta property="og:image" content={ogBild} />
+    <meta property="og:image:alt" content={t("meta.og-bild-alt")} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={vollerTitel} />
+    <meta name="twitter:description" content={beschreibungText} />
+    <meta name="twitter:image" content={ogBild} />
+
+    <script is:inline type="application/ld+json" set:html={jsonLd}></script>
 
     <link rel="icon" href={datei("bilder/tropfen.svg")} type="image/svg+xml" />
   </head>
