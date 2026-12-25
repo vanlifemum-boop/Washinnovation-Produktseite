@@ -181,7 +181,7 @@ const de: Record<RechtSchluessel, RechtsseiteRoh> = {
   datenschutz: {
     titel: "Datenschutzerklärung",
     einleitung:
-      "Diese Seite verarbeitet so wenige personenbezogene Daten wie möglich. Es gibt keine Analysewerkzeuge, keine Werbenetzwerke und keine Einbindungen fremder Server.",
+      "Diese Seite verarbeitet so wenige personenbezogene Daten wie möglich. Es gibt keine Analysewerkzeuge, keine Werbenetzwerke und keine Einbindungen fremder Server. Es gelten die DSGVO und ergänzend das polnische Datenschutzgesetz vom 10. Mai 2018.",
     abschnitte: [
       {
         titel: "Verantwortliche Stelle",
@@ -231,7 +231,7 @@ const de: Record<RechtSchluessel, RechtsseiteRoh> = {
           "Es besteht ein Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch.",
           "Außerdem besteht ein Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde — wahlweise bei der des eigenen Wohnorts oder bei der für uns zuständigen.",
           FIRMA.sitzland === "PL"
-            ? "Für uns zuständig ist der Präsident des Amts für den Schutz personenbezogener Daten (Prezes Urzędu Ochrony Danych Osobowych), ul. Stawki 2, 00-193 Warschau, Polen."
+            ? "Für uns zuständig ist der Präsident des Amts für den Schutz personenbezogener Daten (Prezes Urzędu Ochrony Danych Osobowych), ul. Stanisława Moniuszki 1A, 00-014 Warschau, Polen."
             : null,
         ],
       },
@@ -430,7 +430,7 @@ const en: Record<RechtSchluessel, RechtsseiteRoh> = {
   datenschutz: {
     titel: "Privacy policy",
     einleitung:
-      "This site processes as little personal data as possible. There are no analytics tools, no ad networks and no third-party embeds.",
+      "This site processes as little personal data as possible. There are no analytics tools, no ad networks and no third-party embeds. The GDPR and the Polish Data Protection Act of 10 May 2018 apply.",
     abschnitte: [
       {
         titel: "Controller",
@@ -476,7 +476,7 @@ const en: Record<RechtSchluessel, RechtsseiteRoh> = {
           "You have the right to information, rectification, erasure, restriction of processing, data portability and objection.",
           "You also have the right to lodge a complaint with a data protection supervisory authority — either the one for your place of residence or the one responsible for us.",
           FIRMA.sitzland === "PL"
-            ? "The authority responsible for us is the President of the Personal Data Protection Office (Prezes Urzędu Ochrony Danych Osobowych), ul. Stawki 2, 00-193 Warsaw, Poland."
+            ? "The authority responsible for us is the President of the Personal Data Protection Office (Prezes Urzędu Ochrony Danych Osobowych), ul. Stanisława Moniuszki 1A, 00-014 Warsaw, Poland."
             : null,
         ],
       },
@@ -699,7 +699,7 @@ const pl: Record<RechtSchluessel, RechtsseiteRoh> = {
           "Przysługuje prawo dostępu, sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia danych i sprzeciwu.",
           "Przysługuje również prawo wniesienia skargi do organu nadzorczego ds. ochrony danych — właściwego dla miejsca zamieszkania albo właściwego dla nas.",
           FIRMA.sitzland === "PL"
-            ? "Organem właściwym dla nas jest Prezes Urzędu Ochrony Danych Osobowych, ul. Stawki 2, 00-193 Warszawa."
+            ? "Organem właściwym dla nas jest Prezes Urzędu Ochrony Danych Osobowych, ul. Stanisława Moniuszki 1A, 00-014 Warszawa. Obowiązuje RODO oraz ustawa o ochronie danych osobowych z dnia 10 maja 2018 r."
             : null,
         ],
       },
